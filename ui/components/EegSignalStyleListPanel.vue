@@ -67,7 +67,7 @@
     <q-menu
       ref="editorMenuRef"
       :model-value="isEditorVisible"
-      :target="styleAnchorRef"
+      :target="styleAnchorRef ?? undefined"
       no-parent-event
       anchor="center left"
       self="center right"

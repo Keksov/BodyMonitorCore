@@ -1,5 +1,5 @@
 <template>
-  <q-page padding class="calibration-page">
+  <q-page class="calibration-page">
     <div class="calibration-page__content">
       <calibration-hub-panel
         :previous-attention-summary="lastAttentionSummary"

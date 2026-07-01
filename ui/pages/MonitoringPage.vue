@@ -1,5 +1,5 @@
 <template>
-  <q-page padding class="monitoring-page">
+  <q-page class="monitoring-page">
     <div class="monitoring-page__content column q-gutter-md">
       <q-card flat bordered class="monitoring-page__card column no-wrap">
         <q-card-section class="row items-start justify-between q-gutter-md">

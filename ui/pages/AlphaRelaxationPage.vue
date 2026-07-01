@@ -1,5 +1,5 @@
 <template>
-  <q-page padding class="alpha-relaxation-page">
+  <q-page class="alpha-relaxation-page">
     <div class="alpha-relaxation-page__content">
       <alpha-relaxation-game-panel
         :previous-summary="lastSummary"

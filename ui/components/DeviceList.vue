@@ -23,7 +23,6 @@
                       :color="isDeviceCardCollapsed(d.mac) ? 'grey-5' : 'secondary'"
                       :disable="!hasDeviceSettings(d)"
                       :aria-label="$t(isDeviceCardCollapsed(d.mac) ? 'deviceControl.expandDetailsButton' : 'deviceControl.collapseDetailsButton')"
-                      :title="$t(isDeviceCardCollapsed(d.mac) ? 'deviceControl.expandDetailsButton' : 'deviceControl.collapseDetailsButton')"
                       :class="[
                         'device-list__collapse-button',
                         { 'device-list__collapse-button--expanded': !isDeviceCardCollapsed(d.mac) },
@@ -34,6 +33,7 @@
                         <q-icon name="settings" size="16px" />
                         <q-icon :name="isDeviceCardCollapsed(d.mac) ? 'keyboard_arrow_right' : 'keyboard_arrow_down'" size="16px" />
                       </span>
+                      <app-tooltip>{{ $t(isDeviceCardCollapsed(d.mac) ? 'deviceControl.expandDetailsButton' : 'deviceControl.collapseDetailsButton') }}</app-tooltip>
                     </q-btn>
 
                     <code class="text-grey-6">{{ d.mac }}</code>
@@ -501,6 +501,7 @@ import {
 import { useBodyMonitorSessionStarter } from '../composables/use-bodymonitor-session-starter'
 import { useSessionStore } from '../stores/session'
 import { useWs } from '../composables/use-ws'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const device = useDeviceStore()
 const eegDiagnostics = useEegDiagnosticsStore()

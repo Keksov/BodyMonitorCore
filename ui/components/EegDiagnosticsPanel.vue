@@ -9,9 +9,11 @@
         icon="refresh"
         size="sm"
         :loading="state.isLoading"
-        :title="$t('eegDiagnostics.panel.checkNow')"
+        :aria-label="$t('eegDiagnostics.panel.checkNow')"
         @click="checkNow"
-      />
+      >
+        <app-tooltip>{{ $t('eegDiagnostics.panel.checkNow') }}</app-tooltip>
+      </q-btn>
     </div>
 
     <div class="eeg-diag-panel__rows">
@@ -119,6 +121,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEegDiagnosticsStore } from '../stores/eeg-diagnostics'
 import { useWs } from '../composables/use-ws'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const props = defineProps<{ mac: string }>()
 

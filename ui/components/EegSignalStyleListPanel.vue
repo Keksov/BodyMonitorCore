@@ -39,9 +39,10 @@
           <button
             type="button"
             class="eeg-signal-style-list-panel__color-button"
-            :title="t('monitoring.eegStyle.openEditor')"
+            :aria-label="t('monitoring.eegStyle.openEditor')"
             @click.stop.prevent="toggleStyleEditor(entry.key, $event)"
           >
+            <app-tooltip>{{ t('monitoring.eegStyle.openEditor') }}</app-tooltip>
             <span
               class="eeg-signal-style-list-panel__color-swatch"
               :style="{ backgroundColor: getSignalColor(entry.key) }"
@@ -86,9 +87,10 @@
             icon="close"
             color="primary"
             :aria-label="t('common.closeAction')"
-            :title="t('common.closeAction')"
             @click="closeStyleEditor"
-          />
+          >
+            <app-tooltip>{{ t('common.closeAction') }}</app-tooltip>
+          </q-btn>
         </q-card-section>
 
         <q-separator />
@@ -110,6 +112,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EegSignalStyleEditor from './EegSignalStyleEditor.vue'
 import { useEegSignalStyleStore, type EegSignalLineType } from '../stores/eeg-signal-style'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 interface EegSignalPanelEntry {
   readonly key: string

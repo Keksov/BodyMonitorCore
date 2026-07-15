@@ -14,9 +14,10 @@
           text-color="white"
           icon="settings"
           :aria-label="openButtonLabel"
-          :title="openButtonLabel"
           @click="openPanel"
-        />
+        >
+          <app-tooltip>{{ openButtonLabel }}</app-tooltip>
+        </q-btn>
       </div>
 
       <div class="eeg-chart-side-panel__overlay-indicators">
@@ -50,9 +51,10 @@
                 icon="close"
                 color="primary"
                 :aria-label="closeButtonLabel"
-                :title="closeButtonLabel"
                 @click="closePanel"
-              />
+              >
+                <app-tooltip>{{ closeButtonLabel }}</app-tooltip>
+              </q-btn>
             </div>
 
             <div v-if="showPanelSubtitle" class="eeg-chart-side-panel__panel-subtitle">
@@ -75,6 +77,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, useSlots } from 'vue'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const props = withDefaults(defineProps<{
   readonly uiStateScope?: string | null

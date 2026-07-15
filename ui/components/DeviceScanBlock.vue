@@ -18,7 +18,7 @@
     </div>
     <div v-if="session.scanCommandLine" class="cmd-line row items-center no-wrap q-mb-xs">
       <q-btn flat dense round size="xs" icon="content_copy" color="grey-6" class="q-mr-xs" @click="copyCmd">
-        <q-tooltip>{{ $t('deviceControl.copyCmd') }}</q-tooltip>
+        <app-tooltip>{{ $t('deviceControl.copyCmd') }}</app-tooltip>
       </q-btn>
       <code class="col text-grey-6 ellipsis">{{ session.scanCommandLine }}</code>
     </div>
@@ -37,6 +37,7 @@ import { copyToClipboard, useQuasar } from 'quasar'
 import { useSessionStore } from '../stores/session'
 import { useDeviceStore } from '../stores/device'
 import { useWs } from '../composables/use-ws'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const { t } = useI18n()
 const $q = useQuasar()

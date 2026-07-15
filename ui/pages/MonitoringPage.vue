@@ -95,7 +95,7 @@
                   :color="preferences.eegDisplayMode === opt.value ? 'secondary' : undefined"
                   @click="preferences.eegDisplayMode = opt.value"
                 >
-                  <q-tooltip>{{ opt.tooltip }}</q-tooltip>
+                  <app-tooltip>{{ opt.tooltip }}</app-tooltip>
                 </q-btn>
               </q-btn-group>
             </div>
@@ -321,6 +321,7 @@ import { hasLogChartData } from '../../../SharedPasCore/ts/log-chart'
 import { useAudioStore } from '../../../GnauralCore/ui/stores/audio'
 import { useAudioTransport } from '../../../GnauralCore/ui/composables/use-audio-transport'
 import type { EegDisplayMode } from '../stores/preferences'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 type ChartViewportPreset = 'fit' | 'recent'
 

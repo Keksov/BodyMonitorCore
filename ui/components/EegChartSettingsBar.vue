@@ -95,7 +95,7 @@
                   <q-item-label class="text-grey-6">{{ scope.opt.label }}</q-item-label>
                 </q-item-section>
               </q-item>
-              <q-tooltip v-if="calibratedTooltip">{{ calibratedTooltip }}</q-tooltip>
+              <app-tooltip v-if="calibratedTooltip">{{ calibratedTooltip }}</app-tooltip>
             </div>
             <q-item v-else v-bind="scope.itemProps">
               <q-item-section>
@@ -104,9 +104,9 @@
             </q-item>
           </template>
         </q-select>
-        <q-tooltip v-if="isCorrectionDisabled">
+        <app-tooltip v-if="isCorrectionDisabled">
           {{ $t('monitoring.eegSettingsHelp.correctionUnavailableForAlgoBp') }}
-        </q-tooltip>
+        </app-tooltip>
       </div>
       <q-btn
         round
@@ -187,6 +187,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { EegDataCorrection, EegDataSource } from '../stores/preferences'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const props = defineProps<{
   readonly windowSec: number

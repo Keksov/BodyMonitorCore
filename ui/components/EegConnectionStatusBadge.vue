@@ -2,7 +2,7 @@
   <div v-if="visible" class="eeg-status-badge row items-center q-gutter-x-sm">
     <q-icon :name="icon" :color="color" size="18px" :class="{ 'eeg-status-badge__spin': spinning }" />
     <span :class="['text-caption', `text-${color}`]">{{ label }}</span>
-    <q-tooltip v-if="tooltip">{{ tooltip }}</q-tooltip>
+    <app-tooltip v-if="tooltip">{{ tooltip }}</app-tooltip>
   </div>
 </template>
 
@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDeviceStore } from '../stores/device'
 import { useEegDiagnosticsStore, type EegDiagnosticsStatusKey } from '../stores/eeg-diagnostics'
+import AppTooltip from '@tooltip/AppTooltip.vue'
 
 const { t } = useI18n()
 const device = useDeviceStore()

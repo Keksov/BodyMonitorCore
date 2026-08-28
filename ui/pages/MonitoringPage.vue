@@ -693,9 +693,17 @@ function updateBandWindowSec(value: string | number | null) {
   preferences.eegBandWindowSec = parsed === 0 ? 0 : Math.max(1, Math.trunc(parsed))
 }
 
+// FSC3.6 (план file-selection-command, MindWaveCore/docs). Обзор FSC-D4 «восемь мест выброшенного
+// возврата» охватывал только GnauralCore/ui — BodyMonitorCore в него не входил, и рецензент это
+// заметил. Здесь ПОМЕЧАЮТСЯ выброшенные возвраты и НЕ МЕНЯЕТСЯ поведение: страница мониторинга в
+// объём этой работы не входит, а немой выброс — то, из-за чего дефект F-0043 и жил незамеченным.
+//
+// Довод для всех трёх мест ниже один: это прямые жесты пользователя по кнопкам транспорта, отказ
+// отправки уже показан пользователю внутри sendAudioMessage (он зовёт setClientError), и никакого
+// оптимистичного состояния, которое надо было бы откатывать, эти пути не заводят.
 function handleMonitoringStartStop() {
   if (audio.canStop) {
-    audioTransport.stopPlayback()
+    void audioTransport.stopPlayback()
     return
   }
 
@@ -706,11 +714,13 @@ function handleMonitoringStartStop() {
 
   audio.cancelPendingLocalStart()
   audio.stopLocalPlayback()
-  audioTransport.sendAudioMessage({ type: 'audio_start', filePath }, t('audio.wsSendFailed'))
+  // Четвёртое место, которого не было и в списке рецензента (он назвал :698 и :713): здесь тоже
+  // выбрасывался возврат, и молча.
+  void audioTransport.sendAudioMessage({ type: 'audio_start', filePath }, t('audio.wsSendFailed'))
 }
 
 function handleMonitoringPauseResume() {
-  audioTransport.handlePauseResume()
+  void audioTransport.handlePauseResume()
 }
 
 function handleMonitoringAudioSeek(value: number) {

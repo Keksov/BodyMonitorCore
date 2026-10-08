@@ -1,11 +1,16 @@
-import type { ArchivedLogChartData, BrowserMessage, GnauralScheduleData, LogSessionKind, ReplaySpeed } from '@protocol'
+import type { ArchivedLogChartData, BrowserMessage, GnauralScheduleData, LogSessionKind, ReplaySpeed, ServerEvent } from '@protocol'
 import type { InjectionKey, Plugin, Ref } from 'vue'
+
+import { handleBodyMonitorEvent } from './ws-routes'
 
 export type BodyMonitorConnectionState = 'connecting' | 'connected' | 'disconnected'
 
 export interface BodyMonitorWsService {
   readonly connectionState: Ref<BodyMonitorConnectionState>
   send(message: BrowserMessage): boolean
+  // GCY1.4: ровно то, что нужно плагину, чтобы зарегистрировать свой обработчик в ws-транспорте
+  // оболочки (структурно — тип транспорта BodyMonitorCore не импортирует: ему хватает одного метода).
+  registerHandler(handler: (event: ServerEvent) => boolean | void): () => void
 }
 
 export interface BodyMonitorReplayAdapter {
@@ -40,6 +45,13 @@ export function createBodyMonitorPlugin(options: {
 }): Plugin {
   return {
     install(app) {
+      // GCY1.4: обработчик `bodymonitor_*` модуль регистрирует сам (раньше это делал хост в
+      // register-ws-handlers.ts — четвёртым, последним). ПОРЯДОК: транспорт отдаёт событие до первого
+      // `true`, и хост ставит этот плагин ПОСЛЕ своего перехватчика реплея — во время реплея события
+      // `bodymonitor_*` проигрываемого сеанса должны уйти реплею, а не живым сторам
+      // (`MindWaveCore/ui/src/boot/module-plugins.ts`). Повторная установка ничего не меняет: та же
+      // функция, а обработчики транспорт хранит множеством.
+      options.ws.registerHandler(handleBodyMonitorEvent)
       app.provide(BODY_MONITOR_WS_KEY, options.ws)
       app.provide(BODY_MONITOR_REPLAY_KEY, options.replay)
     },

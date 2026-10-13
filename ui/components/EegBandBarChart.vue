@@ -13,7 +13,7 @@ import { use, init, type ECharts } from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
-import type { LogChartDataSnapshot, LogChartSeriesKey } from '@protocol'
+import type { LogChartDataSnapshot, LogChartSeriesKey } from '../../../SharedPasCore/ts/sensor-events'
 import type { EegCalibrationProfile } from '../stores/device'
 import type { EegDataCorrection } from '../stores/preferences'
 import {

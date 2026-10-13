@@ -485,7 +485,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import type { DeviceInfo } from '@protocol'
+import type { DeviceInfo } from '../protocol'
 import CalibrationHubDialog from './CalibrationHubDialog.vue'
 import EegConnectionStatusBadge from './EegConnectionStatusBadge.vue'
 import FieldHelpText from './FieldHelpText.vue'

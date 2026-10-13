@@ -1,37 +1,55 @@
-import type { ArchivedLogChartData, BrowserMessage, GnauralScheduleData, LogSessionKind, ReplaySpeed, ServerEvent } from '@protocol'
+import type { AudioBrowserMessage, GnauralScheduleData } from '../../GnauralCore/ui/protocol'
+import type { LogChartDataSnapshot } from '../../SharedPasCore/ts/sensor-events'
 import type { InjectionKey, Plugin, Ref } from 'vue'
 
+import type { BodyMonitorBrowserMessage, BodyMonitorServerEvent } from './protocol'
 import { handleBodyMonitorEvent } from './ws-routes'
 
 export type BodyMonitorConnectionState = 'connecting' | 'connected' | 'disconnected'
 
+// GCY3.1 (GCY-D23, GCY-D1): типы ws-сервиса — части протокола владельцев, а не объединения хоста
+// (`BrowserMessage`/`ServerEvent` собирает хост). Модуль шлёт свои `bodymonitor_*` и аудио-команды
+// GnauralCore (`audio_alpha_relaxation_*`, `audio_sleep_drowse_*` — игровые панели;
+// BodyMonitorCore → GnauralCore разрешено, GCY-D20), а обрабатывает только `bodymonitor_*`.
 export interface BodyMonitorWsService {
   readonly connectionState: Ref<BodyMonitorConnectionState>
-  send(message: BrowserMessage): boolean
+  send(message: BodyMonitorBrowserMessage | AudioBrowserMessage): boolean
   // GCY1.4: ровно то, что нужно плагину, чтобы зарегистрировать свой обработчик в ws-транспорте
   // оболочки (структурно — тип транспорта BodyMonitorCore не импортирует: ему хватает одного метода).
-  registerHandler(handler: (event: ServerEvent) => boolean | void): () => void
+  registerHandler(handler: (event: BodyMonitorServerEvent) => boolean | void): () => void
 }
+
+// GCY3.1 (GCY-D23, GCY-D1): типы контракта адаптера реплея объявляет BodyMonitorCore — владелец
+// контракта. Реплей и архив сеансов — хоста MindWave (`MindWaveCore/server/protocol.ts`), и модуль его
+// протокол не импортирует (модули не импортируют хосты). Хост реализует контракт своими типами
+// (`MindWaveCore/ui/src/boot/module-plugins.ts`: стор реплея присваивается адаптеру) — их совместимость
+// проверяет компилятор: расширь хост, например, набор скоростей, и присваивание покраснеет.
+// Расписание — из протокола GnauralCore (BodyMonitorCore → GnauralCore разрешено, GCY-D20);
+// данные графика — общая форма `LogChartDataSnapshot` (архивный вариант хоста её расширяет).
+/** Скорость реплея: значения `REPLAY_SPEED_OPTIONS` хоста. */
+export type BodyMonitorReplaySpeed = 1 | 2 | 4 | 10
+/** Вид проигрываемого сеанса BodyMonitor: сканирование или мониторинг. */
+export type BodyMonitorReplayKind = 'scan' | 'monitor'
 
 export interface BodyMonitorReplayAdapter {
   readonly isReplayMode: boolean
   readonly replaySessionId: number | null
   readonly replaySessionName: string
-  readonly replayKind: LogSessionKind | null
+  readonly replayKind: BodyMonitorReplayKind | null
   readonly replayStatus: 'playing' | 'paused' | 'stopped' | 'finished' | null
-  readonly replaySpeed: ReplaySpeed
+  readonly replaySpeed: BodyMonitorReplaySpeed
   readonly replayCursorTimestampMs: number | null
   readonly replaySessionStartMs: number | null
   readonly replayAudioSchedule: GnauralScheduleData | null
   readonly replayAudioScheduleStartedAtMs: number | null
-  readonly replayChartData: ArchivedLogChartData | null
+  readonly replayChartData: LogChartDataSnapshot | null
   readonly replayChartLoading: boolean
   readonly replayChartError: string | null
   readonly replayError: string | null
   startReplay(sessionId: number, timestampMs?: number): boolean
   pauseReplay(): boolean
   seekReplay(timestampMs: number): boolean
-  setReplaySpeed(speed: ReplaySpeed): boolean
+  setReplaySpeed(speed: BodyMonitorReplaySpeed): boolean
   getSelectedDeviceLabel(capability: string): string | null
   isDeviceOffline(deviceIdentifier: string | null): boolean
 }

@@ -20,7 +20,7 @@ import {
   type GraphicComponentOption,
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
-import { ALGO_BP_SERIES_KEYS, type LogChartDataSnapshot, type LogChartPanel, type LogChartSeries, type LogChartSeriesKey } from '@protocol'
+import { ALGO_BP_SERIES_KEYS, type LogChartDataSnapshot, type LogChartPanel, type LogChartSeries, type LogChartSeriesKey } from '../../../SharedPasCore/ts/sensor-events'
 import type { EegDisplayMode } from '../stores/preferences'
 import {
   COMBINED_EEG_BAND_COLORS,

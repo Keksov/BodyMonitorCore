@@ -2,7 +2,7 @@
 // регистрирует в ws-транспорте оболочки (`HostKitCore/ui/ws/ws.ts`). До GCY1.4 он стоял четвёртым,
 // последним, в `MindWaveCore/ui/services/register-ws-handlers.ts`; перенесён без изменения
 // поведения. Регистрирует его `createBodyMonitorPlugin` (`plugin.ts`), порядок — там же.
-import type { ServerEvent } from '@protocol'
+import type { BodyMonitorServerEvent } from './protocol'
 import { useDeviceStore } from './stores/device'
 import { useEegDiagnosticsStore } from './stores/eeg-diagnostics'
 import { useSessionStore } from './stores/session'
@@ -11,8 +11,10 @@ import { useSessionStore } from './stores/session'
  * `bodymonitor_*` → сторы сеанса, устройств и ЭЭГ-диагностики. Сторы берутся ВНУТРИ обработчика, в
  * момент события (как и до GCY1.4). Функция одна на модуль — повторная регистрация того же
  * обработчика транспортом — no-op (множество).
+ * GCY3.1 (GCY-D23): тип события — СВОЯ часть протокола (`ServerEvent` собирает хост). Это объявление,
+ * не проверка: транспорт отдаёт сюда любое входящее, чужие типы проходят `switch` насквозь — `false`.
  */
-export function handleBodyMonitorEvent(event: ServerEvent): boolean {
+export function handleBodyMonitorEvent(event: BodyMonitorServerEvent): boolean {
   const session = useSessionStore()
   const device = useDeviceStore()
   const eegDiagnostics = useEegDiagnosticsStore()

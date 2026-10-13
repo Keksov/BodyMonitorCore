@@ -1,4 +1,4 @@
-import type { LogChartDataSnapshot, LogChartSeriesKey } from '@protocol'
+import type { LogChartDataSnapshot, LogChartSeriesKey } from '../../../SharedPasCore/ts/sensor-events'
 
 export const EEG_BAND_KEYS = [
   'delta',

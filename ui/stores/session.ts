@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type {
   BodyMonitorState,
   BodyMonitorScanDeviceStatusEvent,
-} from '@protocol'
+} from '../protocol'
 import { createEmptyChartSnapshot } from '../../../SharedPasCore/ts/log-chart'
 import {
   createSessionConnectionController,

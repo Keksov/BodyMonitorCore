@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { LogChartDataSnapshot } from '@protocol'
+import type { LogChartDataSnapshot } from '../../../SharedPasCore/ts/sensor-events'
 import { EEG_BAND_KEYS } from '../services/eeg-band-snapshot'
 import { useChartDataSource } from './use-chart-data-source'
 import { useDeviceStore } from '../stores/device'

@@ -9,8 +9,8 @@ import type {
   BodyMonitorState,
   BodyMonitorStatusEvent,
   BodyMonitorStdioAckEvent,
-  LogChartDataSnapshot,
-} from '@protocol'
+} from '../protocol'
+import type { LogChartDataSnapshot } from '../../../SharedPasCore/ts/sensor-events'
 import { appendParsedOutputToLogChart, createEmptyChartSnapshot } from '../../../SharedPasCore/ts/log-chart'
 import { useDeviceStore } from './device'
 

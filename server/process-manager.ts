@@ -8,7 +8,6 @@ import {
   parseBleScanDeviceStatusFromJson,
   parseDeviceInfoFromJson,
   parseEegDiagnosticsFromJson,
-  parseJsonLine,
   parseStdioAck,
   isStdioReadyLine,
   type DeviceInfo,
@@ -19,6 +18,7 @@ import {
   type BodyMonitorState,
   type BodyMonitorStdioAckEvent
 } from "./protocol"
+import { parseJsonLine } from "../../SharedPasCore/ts/json-line"
 
 type ChildProcess = PipedSubprocess
 

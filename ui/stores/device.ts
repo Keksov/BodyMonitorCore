@@ -7,7 +7,7 @@ import type {
   BodyMonitorPingResultEvent,
   BodyMonitorScanDeviceStatusEvent,
   BodyMonitorScanDeviceStage,
-} from '@protocol'
+} from '../protocol'
 
 export type DevicePingState = 'idle' | 'pinging' | 'reachable' | 'unreachable'
 

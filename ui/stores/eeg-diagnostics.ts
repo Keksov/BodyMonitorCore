@@ -6,7 +6,7 @@ import type {
   BodyMonitorPingResultEvent,
   EegDiagnosticsBleInfo,
   EegDiagnosticsComInfo,
-} from '@protocol'
+} from '../protocol'
 
 export type EegRuntimeConnectStage =
   | 'wait'

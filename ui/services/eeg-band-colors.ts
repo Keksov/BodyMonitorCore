@@ -1,4 +1,4 @@
-import type { LogChartSeriesKey } from '@protocol'
+import type { LogChartSeriesKey } from '../../../SharedPasCore/ts/sensor-events'
 
 import type { EegBandKey } from './eeg-band-snapshot'
 

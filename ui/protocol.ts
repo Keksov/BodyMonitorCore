@@ -8,6 +8,14 @@
 // сужал бы уже чужое объединение. События датчиков и форма графика — общие,
 // `SharedPasCore/ts/sensor-events.ts`.
 //
+// GCY3.7 (GCY-D23, GCY-D25, GCY-D35): (1) сюда, к модулю, который их шлёт (игровые панели
+// `AlphaRelaxationGamePanel.vue`, `SleepDrowseGamePanel.vue`), перенесены из протокола GnauralCore команды
+// ЭЭГ-режимов со звуком — `audio_alpha_relaxation_start/stop`, `audio_sleep_drowse_start/stop`. Провод
+// прежний (те же строки `type`, та же проверка формы); обслуживает их хост MindWave, а не серверный модуль
+// GnauralCore. (2) Удалены мёртвые `bodymonitor_request_alpha_relaxation_*`/`_sleep_drowse_*`: клиента
+// у них не было ни в одном репо, и вместе с ними ушла ветка хоста; такое сообщение теперь — неизвестный
+// тип (`invalid-message`), дельта объявлена в `MindWaveCore/server/browser-message-guards.test.ts`.
+//
 // Сервер BodyMonitorCore и хост берут этот файл через `BodyMonitorCore/server/protocol.ts`.
 
 import { isNonNegativeNumber, isNumber, isRecord, parseJsonLine } from '../../SharedPasCore/ts/json-line'
@@ -76,32 +84,38 @@ export interface BodyMonitorServerDiagnoseEegRequest {
   readonly mac: string
 }
 
-export interface BodyMonitorAlphaRelaxationStartRequest {
-  readonly type: "bodymonitor_request_alpha_relaxation_start"
+// GCY3.7 (GCY-D23): ЭЭГ-режимы со звуком — перенесены из `GnauralCore/ui/protocol/audio.ts` без изменения
+// (имена интерфейсов и строки `type` прежние).
+export interface AudioAlphaRelaxationStartRequest {
+  readonly type: "audio_alpha_relaxation_start"
   readonly durationMin: number
 }
 
-export interface BodyMonitorAlphaRelaxationStopRequest {
-  readonly type: "bodymonitor_request_alpha_relaxation_stop"
+export interface AudioAlphaRelaxationStopRequest {
+  readonly type: "audio_alpha_relaxation_stop"
 }
 
-export interface BodyMonitorSleepDrowseStartRequest {
-  readonly type: "bodymonitor_request_sleep_drowse_start"
+export interface AudioSleepDrowseStartRequest {
+  readonly type: "audio_sleep_drowse_start"
   readonly durationMin: number
 }
 
-export interface BodyMonitorSleepDrowseStopRequest {
-  readonly type: "bodymonitor_request_sleep_drowse_stop"
+export interface AudioSleepDrowseStopRequest {
+  readonly type: "audio_sleep_drowse_stop"
 }
+
+/** Команды ЭЭГ-режимов со звуком: шлют игровые панели BodyMonitor, обслуживает хост (MindWave). */
+export type BodyMonitorAudioModeBrowserMessage =
+  | AudioAlphaRelaxationStartRequest
+  | AudioAlphaRelaxationStopRequest
+  | AudioSleepDrowseStartRequest
+  | AudioSleepDrowseStopRequest
 
 export type BodyMonitorBrowserMessage =
   | BodyMonitorServerListDevicesRequest
   | BodyMonitorServerPingDeviceRequest
   | BodyMonitorServerDiagnoseEegRequest
-  | BodyMonitorAlphaRelaxationStartRequest
-  | BodyMonitorAlphaRelaxationStopRequest
-  | BodyMonitorSleepDrowseStartRequest
-  | BodyMonitorSleepDrowseStopRequest
+  | BodyMonitorAudioModeBrowserMessage
   | BodyMonitorStdioConfigureRequest
   | BodyMonitorStdioStartRequest
   | BodyMonitorStdioStopRequest
@@ -252,9 +266,10 @@ const isStringArray = (value: unknown): value is readonly string[] => {
 }
 
 /**
- * BodyMonitor-часть прежнего общего `isBrowserMessage`: его ветки `bodymonitor_*` без изменения,
- * `false` на всё прочее. Хост собирает свой `isBrowserMessage` из гардов владельцев (MindWave —
- * `MindWaveCore/server/protocol.ts`); что вердикты не изменились, запирает
+ * BodyMonitor-часть прежнего общего `isBrowserMessage`: его ветки `bodymonitor_*` без изменения (кроме
+ * удалённых мёртвых `bodymonitor_request_*`, GCY3.7) плюс ЭЭГ-режимы со звуком
+ * (`isValidBodyMonitorAudioModeMessage`), `false` на всё прочее. Хост собирает свой `isBrowserMessage`
+ * из гардов владельцев (MindWave — `MindWaveCore/server/protocol.ts`); что вердикты не изменились, запирает
  * `MindWaveCore/server/browser-message-guards.test.ts`.
  */
 export const isValidBodyMonitorBrowserMessage = (value: unknown): value is BodyMonitorBrowserMessage => {
@@ -294,19 +309,34 @@ export const isValidBodyMonitorBrowserMessage = (value: unknown): value is BodyM
     return typeof value.mac === "string" && value.mac.trim() !== ""
   }
 
-  if (value.type === "bodymonitor_request_alpha_relaxation_start") {
+  // GCY3.7: ЭЭГ-режимы со звуком (перенесены из GnauralCore) — своим гардом ниже; на прочее он отвечает
+  // `false`, как прежнее последнее `return false`.
+  return isValidBodyMonitorAudioModeMessage(value)
+}
+
+/**
+ * GCY3.7 (GCY-D23): ветки ЭЭГ-режимов прежнего `isValidAudioBrowserMessage` (GnauralCore) без изменения,
+ * `false` на всё прочее. Хост (MindWave) по нему узнаёт команды, которые обслуживает сам, —
+ * серверный модуль GnauralCore их не заявляет.
+ */
+export const isValidBodyMonitorAudioModeMessage = (value: unknown): value is BodyMonitorAudioModeBrowserMessage => {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  if (value.type === "audio_alpha_relaxation_start") {
     return typeof value.durationMin === "number" && Number.isInteger(value.durationMin) && value.durationMin > 0
   }
 
-  if (value.type === "bodymonitor_request_alpha_relaxation_stop") {
+  if (value.type === "audio_alpha_relaxation_stop") {
     return true
   }
 
-  if (value.type === "bodymonitor_request_sleep_drowse_start") {
+  if (value.type === "audio_sleep_drowse_start") {
     return typeof value.durationMin === "number" && Number.isInteger(value.durationMin) && value.durationMin > 0
   }
 
-  if (value.type === "bodymonitor_request_sleep_drowse_stop") {
+  if (value.type === "audio_sleep_drowse_stop") {
     return true
   }
 

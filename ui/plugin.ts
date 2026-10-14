@@ -8,9 +8,11 @@ import { handleBodyMonitorEvent } from './ws-routes'
 export type BodyMonitorConnectionState = 'connecting' | 'connected' | 'disconnected'
 
 // GCY3.1 (GCY-D23, GCY-D1): типы ws-сервиса — части протокола владельцев, а не объединения хоста
-// (`BrowserMessage`/`ServerEvent` собирает хост). Модуль шлёт свои `bodymonitor_*` и аудио-команды
-// GnauralCore (`audio_alpha_relaxation_*`, `audio_sleep_drowse_*` — игровые панели;
-// BodyMonitorCore → GnauralCore разрешено, GCY-D20), а обрабатывает только `bodymonitor_*`.
+// (`BrowserMessage`/`ServerEvent` собирает хост). Модуль шлёт свои `bodymonitor_*` и команды ЭЭГ-режимов
+// со звуком (`audio_alpha_relaxation_*`, `audio_sleep_drowse_*` — игровые панели; с GCY3.7 это тоже свой
+// протокол, `BodyMonitorAudioModeBrowserMessage` в `./protocol.ts`, обслуживает их хост), а обрабатывает
+// только `bodymonitor_*`. Аудио-команды GnauralCore в типе `send` оставлены (BodyMonitorCore → GnauralCore
+// разрешено, GCY-D20); через этот сервис их сейчас не шлёт никто.
 export interface BodyMonitorWsService {
   readonly connectionState: Ref<BodyMonitorConnectionState>
   send(message: BodyMonitorBrowserMessage | AudioBrowserMessage): boolean

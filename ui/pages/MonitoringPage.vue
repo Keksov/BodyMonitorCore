@@ -318,8 +318,13 @@ import { useSessionStore } from '../stores/session'
 import { usePreferencesStore } from '../stores/preferences'
 import { useDeviceStore } from '../stores/device'
 import { hasLogChartData } from '../../../SharedPasCore/ts/log-chart'
-import { useAudioStore } from '../../../GnauralCore/ui/stores/audio'
-import { useAudioTransport } from '../../../GnauralCore/ui/composables/use-audio-transport'
+// GCY4.1 (GCY-D20, GCY-D14): аудио-виджеты — только через публичный вход GnauralCore `widgets`, по имени.
+import {
+  loadGnauralScheduleView,
+  loadGnauralTransportControls,
+  useAudioStore,
+  useAudioTransport,
+} from '@gnauralcore/ui/widgets'
 import type { EegDisplayMode } from '../stores/preferences'
 import AppTooltip from '@tooltip/AppTooltip.vue'
 
@@ -330,8 +335,8 @@ const EegRadarChart = defineAsyncComponent(() => import('../components/EegRadarC
 const EegCurrentReadingsChart = defineAsyncComponent(() => import('../components/EegCurrentReadingsChart.vue'))
 const EegLineTimelineChart = defineAsyncComponent(() => import('../components/EegLineTimelineChart.vue'))
 const EegChartSettingsBar = defineAsyncComponent(() => import('../components/EegChartSettingsBar.vue'))
-const GnauralScheduleView = defineAsyncComponent(() => import('../../../GnauralCore/ui/components/GnauralScheduleView.vue'))
-const GnauralTransportControls = defineAsyncComponent(() => import('../../../GnauralCore/ui/components/GnauralTransportControls.vue'))
+const GnauralScheduleView = defineAsyncComponent(loadGnauralScheduleView)
+const GnauralTransportControls = defineAsyncComponent(loadGnauralTransportControls)
 
 const session = useSessionStore()
 const preferences = usePreferencesStore()

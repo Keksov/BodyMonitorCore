@@ -1,4 +1,4 @@
-import type { AudioBrowserMessage, GnauralScheduleData } from '../../GnauralCore/ui/protocol'
+import type { AudioBrowserMessage, GnauralScheduleData } from '@gnauralcore/ui/protocol'
 import type { LogChartDataSnapshot } from '../../SharedPasCore/ts/sensor-events'
 import type { InjectionKey, Plugin, Ref } from 'vue'
 

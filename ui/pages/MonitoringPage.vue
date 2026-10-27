@@ -471,12 +471,15 @@ const calibratedUnavailableMessage = computed(() => {
 
 const isStandaloneEegMode = true
 
+// editor-tabs ET2.1 (ET-D3, ET-D21): мониторинг показывает ИГРАЮЩИЙ файл движка (в ЭЭГ-режиме это
+// сгенерированный файл, у которого нет вкладки редактора), а без воспроизведения — активную вкладку.
+// Показ редактора (`displayFilePath`) к движку больше не приколот и сгенерированного файла не покажет.
 const currentGnauralSchedule = computed(() => {
-  return audio.gnauralSchedule
+  return audio.monitorGnauralSchedule
 })
 
 const currentGnauralFilePath = computed(() => {
-  return audio.displayFilePath
+  return audio.monitorFilePath
 })
 
 const showGnauralSchedule = computed(() => {

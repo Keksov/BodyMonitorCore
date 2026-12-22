@@ -18,7 +18,8 @@ uses
     BleLogHelper,
         BleComPortFinder,
         JsonLineProtocol,
-        BodyMonitorControlProtocol;
+        BodyMonitorControlProtocol,
+    PatientDeadline;
 
 procedure printUsage;
 begin
@@ -188,7 +189,7 @@ type
         Mac                     : string;
         ProcessHandle           : THandle;
         OutputReadHandle        : THandle;
-        StartedTick             : QWord;
+        Deadline                : TPatientDeadline;
     end;
 
     TProbeWorkerArray = array of TProbeWorker;
@@ -459,7 +460,7 @@ begin
 
     aWorker.DeviceIndex := -1;
     aWorker.Mac := '';
-    aWorker.StartedTick := 0;
+    FreeAndNil(aWorker.Deadline);
 end;
 
 function isProbeWorkerRunning(const aWorker: TProbeWorker): Boolean;
@@ -489,7 +490,7 @@ begin
     aWorker.Mac := '';
     aWorker.ProcessHandle := 0;
     aWorker.OutputReadHandle := 0;
-    aWorker.StartedTick := 0;
+    aWorker.Deadline := nil;
     Result := False;
 
     stdoutRead := 0;
@@ -531,7 +532,8 @@ begin
         aWorker.Mac := LowerCase(Trim(aMac));
         aWorker.ProcessHandle := processInfo.hProcess;
         aWorker.OutputReadHandle := stdoutRead;
-        aWorker.StartedTick := GetTickCount64();
+        aWorker.Deadline := TPatientDeadline.Create(LIST_DEVICES_PROBE_TIMEOUT_MS,
+            processInfo.dwProcessId, True);
         stdoutRead := 0;
         Result := True;
     finally
@@ -732,7 +734,10 @@ begin
             if isCancelRequested() then
             begin
                 for activeIndex := 0 to Length(activeWorkers) - 1 do
+                begin
                     terminateProbeWorker(activeWorkers[activeIndex]);
+                    releaseProbeWorker(activeWorkers[activeIndex]);
+                end;
 
                 aErrorMessage := 'Cancelled';
                 Exit;
@@ -763,8 +768,7 @@ begin
             while activeIndex < Length(activeWorkers) do
             begin
                 if isProbeWorkerRunning(activeWorkers[activeIndex]) and
-                    ((GetTickCount64() - activeWorkers[activeIndex].StartedTick) <
-                        LIST_DEVICES_PROBE_TIMEOUT_MS) then
+                    (not activeWorkers[activeIndex].Deadline.Expired) then
                 begin
                     Inc(activeIndex);
                     Continue;
@@ -1271,7 +1275,7 @@ private
     FinitBle                : Boolean;
     FcacheBleLoaded         : Boolean;
     FkeepAliveSec           : Integer;
-    FlastPingTick           : QWord;
+    FpingDeadline           : TPatientDeadline;
     FcachedDevices          : TScannedDeviceArray;
     FlistDevicesThread      : TListDevicesThread;
     FlistDevicesCanceled    : Boolean;
@@ -2907,7 +2911,7 @@ begin
     FcacheBleLoaded := False;
     FlistDevicesThread := nil;
     FlistDevicesCanceled := False;
-    FlastPingTick := GetTickCount64();
+    FpingDeadline := TPatientDeadline.Create(QWord(aKeepAliveSec) * 2000);
     SetLength(FcachedDevices, 0);
 end;
 
@@ -2925,6 +2929,7 @@ begin
     end;
 
     clearCachedDevices(True);
+    FreeAndNil(FpingDeadline);
     inherited Destroy();
 end;
 
@@ -3159,7 +3164,6 @@ var
     line: string;
     cmd: TStdioCommand;
     paramError: string;
-    nowTick: QWord;
 begin
     writeStdoutLine('{"event":"server_ready"}');
 
@@ -3170,9 +3174,9 @@ begin
     begin
         pollListDevicesThread();
 
-        nowTick := GetTickCount64();
-        if (FkeepAliveSec > 0) and
-            (nowTick - FlastPingTick > QWord(FkeepAliveSec * 2000)) then
+        { Patient (load-aware-deadlines LAD2.5): time without a free processor does not count, and
+          after a standstill of this very program the pings waiting in stdin are read first. }
+        if (FkeepAliveSec > 0) and FpingDeadline.Expired then
         begin
             writeStdoutLine('{"event":"server_timeout"}');
             stopWorkers();
@@ -3193,7 +3197,7 @@ begin
         if line = '' then
             Continue;
 
-        FlastPingTick := GetTickCount64();
+        FpingDeadline.Restart;
 
         if not parseStdioCommand(line, cmd) or (cmd.CmdType = sctUnknown) then
         begin
@@ -3263,7 +3267,7 @@ begin
             end;
         end;
 
-        FlastPingTick := GetTickCount64();
+        FpingDeadline.Restart;
     end;
 end;
 

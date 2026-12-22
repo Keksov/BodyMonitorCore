@@ -12,9 +12,11 @@ uses
     LogCore,
     BleHelper,
     BleLogHelper,
-    BleComPortFinder;
+    BleComPortFinder,
+    PatientDeadline;
 
 const
+    { Both are patient (load-aware-deadlines LAD2.5): time without a free processor does not count. }
     SCAN_TIMEOUT_MS    = 10000;
     CONNECT_TIMEOUT_MS = 10000;
 
@@ -615,7 +617,7 @@ var
     active: Boolean;
     callbackErr: TSimpleBleErr;
     context: TScanAddressMatchContext;
-    startedAt: QWord;
+    deadline: TPatientDeadline;
     stopWaitStartedAt: QWord;
 begin
     aCancelled := False;
@@ -646,22 +648,25 @@ begin
         Exit;
     end;
 
-    startedAt := GetTickCount64();
-
-    while True do
-    begin
-        if isCancelRequested() then
+    deadline := TPatientDeadline.Create(aTimeoutMs);
+    try
+        while True do
         begin
-            aCancelled := True;
-            SimpleBleAdapterScanStop(aAdapter);
-            Exit(SIMPLEBLE_FAILURE);
+            if isCancelRequested() then
+            begin
+                aCancelled := True;
+                SimpleBleAdapterScanStop(aAdapter);
+                Exit(SIMPLEBLE_FAILURE);
+            end;
+
+            if (InterlockedCompareExchange(context.MatchFound, 0, 0) <> 0) or
+                deadline.Expired then
+                Break;
+
+            Sleep(50);
         end;
-
-        if (InterlockedCompareExchange(context.MatchFound, 0, 0) <> 0) or
-            (GetTickCount64() - startedAt >= QWord(aTimeoutMs)) then
-            Break;
-
-        Sleep(50);
+    finally
+        deadline.Free;
     end;
 
     Result := SimpleBleAdapterScanStop(aAdapter);
@@ -835,17 +840,16 @@ end;
 function TDeviceScanner.tryConnectPeripheral(aPeripheral: TSimpleBlePeripheral;
     aTimeoutMs: DWORD): Boolean;
 var
-    nowTick: QWord;
+    deadline: TPatientDeadline;
     thread: TBleConnectThread;
-    startTick: QWord;
     waitResult: DWORD;
 begin
     Result := False;
     waitResult := WAIT_TIMEOUT;
+    deadline := TPatientDeadline.Create(aTimeoutMs);
     thread := TBleConnectThread.Create(aPeripheral);
     try
         thread.Start();
-        startTick := GetTickCount64();
 
         while True do
         begin
@@ -865,11 +869,11 @@ begin
             if waitResult <> WAIT_TIMEOUT then
                 Break;
 
-            nowTick := GetTickCount64();
-            if nowTick - startTick >= QWord(aTimeoutMs) then
+            if deadline.Expired then
                 Break;
         end;
     finally
+        deadline.Free;
         if waitResult = WAIT_OBJECT_0 then
             thread.Free
         else

@@ -12,6 +12,7 @@ import type {
 } from '../protocol'
 import type { LogChartDataSnapshot } from '../../../SharedPasCore/ts/sensor-events'
 import { appendParsedOutputToLogChart, createEmptyChartSnapshot } from '../../../SharedPasCore/ts/log-chart'
+import { startPatientTimer } from '../../../HostKitCore/ui/app/patient-timer'
 import { useDeviceStore } from './device'
 
 export interface ScanStatus {
@@ -70,7 +71,7 @@ export function createSessionConnectionController(options: CreateSessionConnecti
   const failedTargets = ref<Record<string, boolean>>({})
 
   let scanElapsedTimer: ReturnType<typeof setInterval> | null = null
-  const connectTimeoutHandles = new Map<string, ReturnType<typeof setTimeout>>()
+  const connectTimeoutCancels = new Map<string, () => void>()
   let connectStopRequested = false
 
   const canStart = computed(() =>
@@ -149,19 +150,16 @@ export function createSessionConnectionController(options: CreateSessionConnecti
   }
 
   function clearConnectTimeout(capability: string) {
-    const timeoutHandle = connectTimeoutHandles.get(capability)
-    if (timeoutHandle !== undefined) {
-      clearTimeout(timeoutHandle)
-      connectTimeoutHandles.delete(capability)
-    }
+    connectTimeoutCancels.get(capability)?.()
+    connectTimeoutCancels.delete(capability)
   }
 
   function clearConnectTimeouts() {
-    for (const timeoutHandle of connectTimeoutHandles.values()) {
-      clearTimeout(timeoutHandle)
+    for (const cancel of connectTimeoutCancels.values()) {
+      cancel()
     }
 
-    connectTimeoutHandles.clear()
+    connectTimeoutCancels.clear()
   }
 
   function clearConnectTracking() {
@@ -234,8 +232,9 @@ export function createSessionConnectionController(options: CreateSessionConnecti
 
   function scheduleConnectTimeout(capability: string, mac: string, timeoutMs: number) {
     clearConnectTimeout(capability)
-    connectTimeoutHandles.set(capability, setTimeout(() => {
-      connectTimeoutHandles.delete(capability)
+    // Patient (load-aware-deadlines LAD2.5): time without a free processor does not count.
+    connectTimeoutCancels.set(capability, startPatientTimer(() => {
+      connectTimeoutCancels.delete(capability)
       handleConnectTimeout(capability, mac)
     }, timeoutMs))
   }

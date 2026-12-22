@@ -19,6 +19,7 @@ import {
   type BodyMonitorStdioAckEvent
 } from "./protocol"
 import { parseJsonLine } from "../../SharedPasCore/ts/json-line"
+import { deviceProcessStarved, exitedWithin } from "../../HostKitCore/server/process-deadline"
 
 type ChildProcess = PipedSubprocess
 
@@ -185,7 +186,8 @@ export class ProcessManager {
   private serverKeepAliveSec = DEFAULT_SERVER_KEEP_ALIVE_SEC
   private serverInitBle = true
 
-  public constructor(aWorkspaceRoot: string) {
+  // aStarved: is the processor missing for this child (load-aware-deadlines LAD2.5); replaced in tests only.
+  public constructor(aWorkspaceRoot: string, private readonly starved: (aPid: number) => () => boolean = deviceProcessStarved) {
     const { bodyMonitorCwd, bodyMonitorExePath } = resolveBodyMonitorExecutablePath(aWorkspaceRoot)
     this.bodyMonitorCwd = bodyMonitorCwd
     this.bodyMonitorExePath = bodyMonitorExePath
@@ -413,7 +415,7 @@ export class ProcessManager {
       stderrLines.push(line)
     })
 
-    const exitedInTime = await waitFor(child.exited, PING_TIMEOUT_MS)
+    const exitedInTime = await exitedWithin(child, PING_TIMEOUT_MS, this.starved(child.pid))
     if (!exitedInTime) {
       child.kill(9)
       await child.exited
@@ -505,7 +507,7 @@ export class ProcessManager {
       stderrLines.push(line)
     })
 
-    const exitedInTime = await waitFor(child.exited, DIAGNOSE_EEG_TIMEOUT_MS)
+    const exitedInTime = await exitedWithin(child, DIAGNOSE_EEG_TIMEOUT_MS, this.starved(child.pid))
     if (!exitedInTime) {
       child.kill(9)
       await child.exited
